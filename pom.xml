@@ -38,7 +38,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>cl.duoc.autofix.App</mainClass>
+                    <mainClass>cl.duoc.reMusic.App</mainClass>
                 </configuration>
             </plugin>
         </plugins>
