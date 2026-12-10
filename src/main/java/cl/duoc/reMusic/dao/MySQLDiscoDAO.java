@@ -156,7 +156,7 @@ public class MySQLDiscoDAO implements DiscoDAO {
     }
 
     @Override
-    public void eliminar(Disco disco) throws PersistenciaException {
+    public void eliminar(String codigo) throws PersistenciaException {
         try (Connection conexion = ConexionBD.getConnection();
              PreparedStatement ps = conexion.prepareStatement(SQL_ELIMINAR)){
 
