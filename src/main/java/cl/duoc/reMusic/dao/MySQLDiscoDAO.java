@@ -66,7 +66,7 @@ public class MySQLDiscoDAO implements DiscoDAO {
                 Disco disco;
 
                 if (idTipo==TIPO_CD_ESTANDAR){
-                    disco = new CdEstandar(codigo, titulo, artista, anio, condicion, estado, consignador, rs.getInt("cantidad_cds"),rs.getBoolean("caratula_original"));
+                    disco = new CdEstandar(codigo, titulo, artista, anio, condicion, estado, consignador, rs.getInt("cantidad_pistas"),rs.getBoolean("caratula_original"));
 
                 }else if (idTipo==TIPO_EDICION_ESPECIAL){
                     disco = new EdicionEspecial(codigo, titulo, artista, anio, condicion, estado, consignador,
@@ -83,6 +83,133 @@ public class MySQLDiscoDAO implements DiscoDAO {
         }catch(SQLException | IllegalArgumentException e){
             throw new PersistenciaException("No fue posible obtener los discos desde la base de datos", e);
         }
+    }
+
+
+    @Override
+    public List <Consignador> obtenerConsignadores() throws PersistenciaException {
+        List<Consignador> consignadores = new ArrayList<>();
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(SQL_OBTENER_CONSIGNADORES);
+             ResultSet rs = ps.executeQuery()){
+
+            while(rs.next()){
+                consignadores.add(new Consignador(rs.getString("rut"), rs.getString("nombre"),rs.getString("telefono")));
+            }return consignadores;
+        }catch(SQLException | IllegalArgumentException e){
+            throw new PersistenciaException("No fue posiible obtener los datos del consignador desde la base de datos", e);
+        }
+    }
+
+    @Override
+    public void insertarConsignador(Consignador consignador) throws PersistenciaException {
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(SQL_INSERTAR_CONSIGNADOR)){
+
+            ps.setString(1, consignador.getRut());
+            ps.setString(2, consignador.getNombre());
+            ps.setString(3, consignador.getTelefono());
+
+            if (ps.executeUpdate() != 1){
+                throw new PersistenciaException("No se pudo registrar al consignador");
+            }
+
+        }catch (SQLException e){
+            throw new PersistenciaException("No se pudo registrar al consignador en la base de datos", e);
+        }
+
+    }
+
+    @Override
+    public void insertar(Disco disco) throws PersistenciaException {
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(SQL_INSERTAR)){
+
+            asignarParametros(ps,disco);
+
+            if (ps.executeUpdate() !=1){
+                throw new PersistenciaException("No se pudo registrar al disco");
+            }
+
+        }catch (SQLException e){
+            throw new PersistenciaException("No se pudo registrar al disco en la base de datos", e);
+        }
+    }
+
+    @Override
+    public void actualizar(Disco disco) throws PersistenciaException {
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(SQL_ACTUALIZAR)){
+
+            asignarParametros(ps,disco);
+
+            if(ps.executeUpdate() != 1){
+                throw new PersistenciaException("No se pudo encontrar el disco a actualizar en la  base de datos");
+            }
+
+        }catch (SQLException e){
+            throw new PersistenciaException("No se pudo actualizar el disco en la base de datos", e);
+        }
+
+    }
+
+    @Override
+    public void eliminar(Disco disco) throws PersistenciaException {
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(SQL_ELIMINAR)){
+
+            ps.setString(1, disco.getCodigo());
+
+            if (ps.executeUpdate() != 1){
+                throw new PersistenciaException("No se pudo encontrar el disco a eliminar en la  base de datos");
+            }
+
+
+        }catch (SQLException e){
+            throw new PersistenciaException("No se pudo eliminar el disco en la base de datos", e);
+        }
+    }
+
+
+
+
+    private void asignarParametros(PreparedStatement ps, Disco disco) throws SQLException{
+
+        ps.setString(2, disco.getConsignador().getRut());
+        ps.setString(3, disco.getTitulo());
+        ps.setString(4, disco.getArtista());
+        ps.setInt(5,disco.getAnioEdicion());
+        ps.setString(6,disco.getCondicion());
+        ps.setString(7,disco.getEstado());
+
+        if (disco instanceof CdEstandar cd){
+            ps.setInt(1, TIPO_CD_ESTANDAR);
+            ps.setInt(8, cd.getCantidadPistas());
+            ps.setBoolean(9, cd.isCaratulaOriginal());
+            ps.setNull(10,Types.INTEGER);
+            ps.setNull(11,Types.BOOLEAN);
+            ps.setNull(12,Types.BOOLEAN);
+        }else if (disco instanceof EdicionEspecial especial){
+            ps.setInt(1, TIPO_EDICION_ESPECIAL);
+            ps.setNull(8,Types.INTEGER);
+            ps.setNull(9,Types.BOOLEAN);
+            ps.setInt(10,especial.getCantidadCds());
+            ps.setBoolean(11,especial.isIncluyeLibreto());
+            ps.setNull(12,Types.BOOLEAN);
+        }else if (disco instanceof BoxSet box){
+            ps.setInt(1, TIPO_BOX_SET);
+            ps.setNull(8,Types.INTEGER);
+            ps.setNull(9,Types.BOOLEAN);
+            ps.setInt(10,box.getCantidadCds());
+            ps.setNull(11,Types.BOOLEAN);
+            ps.setBoolean(12, box.isNumerado());
+        }
+
+        ps.setString(13, disco.getCodigo());
+
+
     }
 
 }
