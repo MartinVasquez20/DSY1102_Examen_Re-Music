@@ -13,7 +13,7 @@ public interface DiscoDAO {
 
     void actualizar(Disco disco) throws PersistenciaException;
 
-    void eliminar(Disco disco) throws PersistenciaException;
+    void eliminar(String codigo) throws PersistenciaException;
 
     List<Consignador> obtenerConsignadores() throws PersistenciaException;
 
