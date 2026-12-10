@@ -62,11 +62,12 @@ public abstract class Disco {
     public int getAnioEdicion() { return anioEdicion; }
 
     public void setAnioEdicion(int anioEdicion) {
-        if (anioEdicion < 1982 || anioEdicion > 2026) {
-            throw new IllegalArgumentException("El año de edición debe estar entre 1982 y " + 2026 + ".");
+        int anioActual = java.time.Year.now().getValue();
+        if (anioEdicion < 1982 || anioEdicion > anioActual) {
+            throw new IllegalArgumentException("El año de edición debe estar entre 1982 y " + anioActual + ".");
         }
         this.anioEdicion = anioEdicion;
-    }
+    }   
 
     public String getCondicion() { return condicion; }
 
