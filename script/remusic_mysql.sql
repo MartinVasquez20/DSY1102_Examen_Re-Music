@@ -1,4 +1,6 @@
-CREATE DATABASE remusic;
+DROP DATABASE IF EXISTS remusic;
+CREATE DATABASE remusic CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE remusic;
 
 CREATE TABLE tipo_disco (
     id_tipo INT NOT NULL,
@@ -9,7 +11,7 @@ CREATE TABLE tipo_disco (
 
 CREATE TABLE consignador (
     rut VARCHAR(10) NOT NULL,
-    nombre VARCHAR(60) NOT NULL
+    nombre VARCHAR(60) NOT NULL,
     telefono VARCHAR(10) NOT NULL,
     CONSTRAINT pk_consignador PRIMARY KEY (rut)
 );
@@ -35,3 +37,8 @@ CREATE TABLE disco (
     CONSTRAINT ck_disco_condicion CHECK (condicion IN ('Como nuevo','Muy bueno','Bueno','Regular')),
     CONSTRAINT ck_disco_estado CHECK (estado IN ('Recibido','En revision','A la venta','Vendido'))
 );
+
+INSERT INTO tipo_disco (id_tipo, descripcion) VALUES
+(1, 'CD estándar'),
+(2, 'Edición especial'),
+(3, 'Box set');
