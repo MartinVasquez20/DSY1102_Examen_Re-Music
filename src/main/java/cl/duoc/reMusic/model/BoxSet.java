@@ -11,13 +11,11 @@ public class BoxSet extends Disco implements Coleccionable {
 
     private int cantidadCds;
     private boolean numerado;
-    private boolean coleccionable;
 
-    public BoxSet(String codigo, String titulo, String artista, int anioEdicion, String condicion, String estado, Consignador consignador, int cantidadCds, boolean numerado, boolean coleccionable) {
+    public BoxSet(String codigo, String titulo, String artista, int anioEdicion, String condicion, String estado, Consignador consignador, int cantidadCds, boolean numerado) {
         super(codigo, titulo, artista, anioEdicion, condicion, estado, consignador);
         setCantidadCds(cantidadCds);
         setNumerado(numerado);
-        setColeccionable(coleccionable);
     }
 
 
@@ -33,15 +31,6 @@ public class BoxSet extends Disco implements Coleccionable {
     public boolean isNumerado() { return numerado; }
 
     public void setNumerado(boolean numerado) { this.numerado = numerado; }
-
-    public boolean isColeccionable() {
-        return coleccionable;
-    }
-
-    @Override
-    public void setColeccionable(boolean coleccionable) {
-        this.coleccionable = coleccionable;
-    }
 
     @Override
     public String getTipo() { return TIPO; }

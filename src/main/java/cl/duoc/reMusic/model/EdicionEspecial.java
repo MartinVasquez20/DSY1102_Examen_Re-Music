@@ -11,13 +11,11 @@ public class EdicionEspecial extends Disco implements Coleccionable {
 
     private int cantidadCds;
     private boolean incluyeLibreto;
-    private boolean coleccionable;
 
-    public EdicionEspecial(String codigo, String titulo, String artista, int anioEdicion, String condicion, String estado, Consignador consignador, int cantidadCds, boolean incluyeLibreto, boolean coleccionable) {
+    public EdicionEspecial(String codigo, String titulo, String artista, int anioEdicion, String condicion, String estado, Consignador consignador, int cantidadCds, boolean incluyeLibreto) {
         super(codigo, titulo, artista, anioEdicion, condicion, estado, consignador);
         setCantidadCds(cantidadCds);
         setIncluyeLibreto(incluyeLibreto);
-        setColeccionable(coleccionable);
     }
 
 
@@ -34,15 +32,6 @@ public class EdicionEspecial extends Disco implements Coleccionable {
 
     public void setIncluyeLibreto(boolean incluyeLibreto) {
         this.incluyeLibreto = incluyeLibreto;
-    }
-
-    public boolean isColeccionable() {
-        return coleccionable;
-    }
-
-    @Override
-    public void setColeccionable(boolean coleccionable) {
-        this.coleccionable = coleccionable;
     }
 
     @Override
