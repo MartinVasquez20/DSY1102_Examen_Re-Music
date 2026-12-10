@@ -35,7 +35,7 @@ CREATE TABLE disco (
     CONSTRAINT fk_disco_consignador FOREIGN KEY (rut_consignador) REFERENCES consignador (rut),
     CONSTRAINT ck_disco_anio CHECK (anio_edicion >= 1982),
     CONSTRAINT ck_disco_condicion CHECK (condicion IN ('Como nuevo','Muy bueno','Bueno','Regular')),
-    CONSTRAINT ck_disco_estado CHECK (estado IN ('Recibido','En revision','A la venta','Vendido'))
+    CONSTRAINT ck_disco_estado CHECK (estado IN ('Recibido','En revisión','A la venta','Vendido'))
 );
 
 INSERT INTO tipo_disco (id_tipo, descripcion) VALUES
