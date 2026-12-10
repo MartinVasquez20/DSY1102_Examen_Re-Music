@@ -98,7 +98,7 @@ public class MySQLDiscoDAO implements DiscoDAO {
                 consignadores.add(new Consignador(rs.getString("rut"), rs.getString("nombre"),rs.getString("telefono")));
             }return consignadores;
         }catch(SQLException | IllegalArgumentException e){
-            throw new PersistenciaException("No fue posiible obtener los datos del consignador desde la base de datos", e);
+            throw new PersistenciaException("No fue posible obtener los datos del consignador desde la base de datos", e);
         }
     }
 
