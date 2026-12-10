@@ -157,17 +157,18 @@ public class MySQLDiscoDAO implements DiscoDAO {
 
     @Override
     public void eliminar(String codigo) throws PersistenciaException {
+        if (codigo == null || codigo.isBlank()) {
+            throw new PersistenciaException("No se pudo eliminar: código de disco inválido");
+        }
         try (Connection conexion = ConexionBD.getConnection();
-             PreparedStatement ps = conexion.prepareStatement(SQL_ELIMINAR)){
+             PreparedStatement ps = conexion.prepareStatement(SQL_ELIMINAR)) {
 
-            ps.setString(1, disco.getCodigo());
+            ps.setString(1, codigo);
 
-            if (ps.executeUpdate() != 1){
-                throw new PersistenciaException("No se pudo encontrar el disco a eliminar en la  base de datos");
+            if (ps.executeUpdate() != 1) {
+                throw new PersistenciaException("No se pudo encontrar el disco a eliminar en la base de datos");
             }
-
-
-        }catch (SQLException e){
+        } catch (SQLException e) {
             throw new PersistenciaException("No se pudo eliminar el disco en la base de datos", e);
         }
     }
