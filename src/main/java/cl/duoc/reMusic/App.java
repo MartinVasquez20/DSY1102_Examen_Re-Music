@@ -1,5 +1,5 @@
 package cl.duoc.reMusic;
-import cl.duoc.reMusic.Repository.DiscoRepository;
+import cl.duoc.reMusic.repository.DiscoRepository;
 import cl.duoc.reMusic.controller.MainController;
 import cl.duoc.reMusic.dao.MySQLDiscoDAO;
 import javafx.application.Application;

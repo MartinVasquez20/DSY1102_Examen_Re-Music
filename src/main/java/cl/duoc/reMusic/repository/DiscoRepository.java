@@ -1,4 +1,4 @@
-package cl.duoc.reMusic.Repository;
+package cl.duoc.reMusic.repository;
 
 import cl.duoc.reMusic.dao.DiscoDAO;
 import cl.duoc.reMusic.dao.PersistenciaException;

@@ -1,6 +1,6 @@
 package cl.duoc.reMusic.controller;
 
-import cl.duoc.reMusic.Repository.DiscoRepository;
+import cl.duoc.reMusic.repository.DiscoRepository;
 import cl.duoc.reMusic.dao.PersistenciaException;
 import cl.duoc.reMusic.model.BoxSet;
 import cl.duoc.reMusic.model.CdEstandar;
