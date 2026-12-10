@@ -1,117 +1,99 @@
-package cl.duoc.reMusic.repository;
+package cl.duoc.reMusic.Repository;
 
 import cl.duoc.reMusic.dao.DiscoDAO;
 import cl.duoc.reMusic.dao.PersistenciaException;
-import cl.duoc.reMusic.model.Disco;
 import cl.duoc.reMusic.model.Consignador;
-
-import java.util.ArrayList;
-import java.util.List;
+import cl.duoc.reMusic.model.Disco;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 public class DiscoRepository {
 
     private final DiscoDAO dao;
-    private final List<Disco> discos = new ArrayList<>();
-    private final List<Consignador> consignadores = new ArrayList<>();
+    private final ObservableList<Disco> discos = FXCollections.observableArrayList();
 
     public DiscoRepository(DiscoDAO dao) {
+        if (dao == null) {
+            throw new IllegalArgumentException("El repositorio necesita un DAO.");
+        }
         this.dao = dao;
     }
 
+    public ObservableList<Disco> getDiscos() {
+        return discos;
+    }
+
     public void cargar() throws PersistenciaException {
-        List<Disco> discosLeidos = dao.obtenerTodos();
-        List<Consignador> consignadoresLeidos = dao.obtenerConsignadores();
-        discos.clear();
-        discos.addAll(discosLeidos);
-        consignadores.clear();
-        consignadores.addAll(consignadoresLeidos);
+        discos.setAll(dao.obtenerTodos());
     }
 
-    public List<Disco> listar(){return List.copyOf(discos);}
+    public void registrar(Disco disco) throws PersistenciaException {
+        if (disco == null) {
+            throw new PersistenciaException("No se pudo registrar: disco no informado.");
+        }
+        if (existeCodigo(disco.getCodigo())) {
+            throw new PersistenciaException("Ya existe un disco con el código " + disco.getCodigo() + ".");
+        }
+        dao.insertar(disco);
+        discos.add(disco);
+    }
 
-    public List<Consignador> listarConsignadores(){return List.copyOf(consignadores);}
+    public void editar(Disco disco) throws PersistenciaException {
+        if (disco == null) {
+            throw new PersistenciaException("No se pudo editar: disco no informado.");
+        }
+        int posicion = buscarPosicion(disco.getCodigo());
+        if (posicion < 0) {
+            throw new PersistenciaException("No se encontró el disco " + disco.getCodigo() + ".");
+        }
+        dao.actualizar(disco);
+        discos.set(posicion, disco);
+    }
 
-    public List<Disco> buscar(String texto, String tipo){
-        String criterio =texto.trim().toLowerCase();
-        List<Disco> resultado = new ArrayList<>();
+    public void eliminar(Disco disco) throws PersistenciaException {
+        if (disco == null) {
+            throw new PersistenciaException("No se pudo eliminar: disco no informado.");
+        }
+        dao.eliminar(disco.getCodigo());
+        discos.removeIf(d -> d.getCodigo().equals(disco.getCodigo()));
+    }
 
-        for(Disco disco : discos){
-
-            boolean cumpleTipo = tipo.equals("Todos") ||disco.getTipo().equals(tipo);
-            boolean cumpleTexto = criterio.isEmpty() ||disco.getCodigo().toLowerCase().contains(criterio)
-                    ||disco.getConsignador().getRut().toLowerCase().contains(criterio) ||disco.getConsignador().getNombre().toLowerCase().contains(criterio);
-            if(cumpleTipo && cumpleTexto){
-                resultado.add(disco);
+    public void registrarConsignadorSiNoExiste(Consignador consignador) throws PersistenciaException {
+        if (consignador == null) {
+            throw new PersistenciaException("Consignador no informado.");
+        }
+        for (Consignador existente : dao.obtenerConsignadores()) {
+            if (existente.getRut().equals(consignador.getRut())) {
+                return;
             }
         }
-        return resultado;
+        dao.insertarConsignador(consignador);
     }
 
-    public void registrar(Disco nuevo, boolean consignadorNuevo) throws PersistenciaException{
-
-        for(Disco actual : discos){
-
-            if(actual.getCodigo().equals(nuevo.getCodigo())){
-                throw new IllegalArgumentException("Disco existente con ese codigo");
-            }
-
-        }
-        if(consignadorNuevo){
-            registrarConsignador(nuevo.getConsignador());
-        }
-        dao.insertar(nuevo);
-        discos.add(nuevo);
-
+    public boolean existeCodigo(String codigo) {
+        return buscarPosicion(codigo) >= 0;
     }
 
-    public void actualizar(Disco editado, boolean consignadorNuevo) throws PersistenciaException{
-
-        if(consignadorNuevo){
-            registrarConsignador(editado.getConsignador());
-        }
-        dao.actualizar(editado);
-        for (int i =0; i < discos.size(); i++){
-
-            if(discos.get(i).getCodigo().equals(editado.getCodigo())){
-                discos.set(i, editado);
-            }
-        }
-
-    }
-
-    public void eliminar(Disco seleccionado) throws PersistenciaException{
-        dao.eliminar(seleccionado);
-        discos.removeIf(d -> d.getCodigo().equals(seleccionado.getCodigo()));
-    }
-
-    public void registrarConsignador(Consignador nuevo) throws PersistenciaException{
-
-        for (Consignador actual : consignadores){
-
-            if(actual.getRut().equals(nuevo.getRut())){
-                throw new IllegalArgumentException("Consignador existente con ese rut");
-            }
-
-        }
-        dao.insertarConsignador(nuevo);
-        consignadores.add(nuevo);
-
-    }
-
-    public int contarDiscos(Consignador consignador) {
-
-        int cantidad=0;
-        for(Disco disco : discos){
-            if(disco.getConsignador().getRut().equals(consignador.getRut())){
+    public int cantidadDeDiscos(String rutConsignador) {
+        int cantidad = 0;
+        for (Disco d : discos) {
+            if (d.getConsignador().getRut().equals(rutConsignador)) {
                 cantidad++;
             }
         }
         return cantidad;
-
     }
 
-    public double calcularPrecioFinal(Disco disco) {
-        return disco.calcularPrecio(contarDiscos(disco.getConsignador()));
+    public double calcularPrecioVenta(Disco disco) {
+        return disco.calcularPrecio(cantidadDeDiscos(disco.getConsignador().getRut()));
     }
 
+    private int buscarPosicion(String codigo) {
+        for (int i = 0; i < discos.size(); i++) {
+            if (discos.get(i).getCodigo().equals(codigo)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 }
