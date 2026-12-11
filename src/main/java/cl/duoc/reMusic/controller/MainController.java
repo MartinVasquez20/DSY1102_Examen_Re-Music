@@ -192,7 +192,7 @@ public class MainController {
     private void onEliminar() {
         Disco seleccionada = tabla.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
-            mostrarError("Seleeccione un disco de la tabla para eliminar");
+            mostrarError("Seleccione un disco de la tabla para eliminar");
             return;
         }
         try {
