@@ -20,6 +20,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.scene.control.ButtonType;
+
+import java.io.IOException;
 
 import java.util.Locale;
 
@@ -42,9 +50,6 @@ public class MainController {
     @FXML private CheckBox chkLibreto;
     @FXML private TextField txtCdsBox;
     @FXML private CheckBox chkNumerado;
-    @FXML private TextField txtRut;
-    @FXML private TextField txtNombre;
-    @FXML private TextField txtTelefono;
     @FXML private Button btnRegistrar;
     @FXML private Button btnCancelar;
     @FXML private Button btnEditar;
@@ -65,6 +70,8 @@ public class MainController {
     @FXML private Label lblMensaje;
 
     private Disco enEdicion;
+    @FXML private Label lblConsignador;
+    private Consignador consignadorElegido;
     private static final String TODOS = "Todos";
 
     public MainController(DiscoRepository repo) {
@@ -86,8 +93,9 @@ public class MainController {
         colAnio.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getAnioEdicion()));
         colCondicion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCondicion()));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
-        colValor.setCellValueFactory(c ->
-                new SimpleStringProperty(formatearCosto(repo.calcularPrecioVenta(c.getValue()))));
+        colValor.setCellValueFactory(c -> new SimpleStringProperty(formatearCosto(
+                c.getValue().calcularPrecio(
+                        repo.cantidadDeDiscos(c.getValue().getConsignador().getRut())))));
         tabla.setPlaceholder(new Label("No hay discos para mostrar"));
 
         configurarFiltros();
@@ -113,8 +121,12 @@ public class MainController {
                 return coincideTipo && coincideTexto;
             });
         };
-        txtBuscar.textProperty().addListener((obs, anterior, actual) -> aplicarFiltro.run());
-        cmbFiltroTipo.valueProperty().addListener((obs, anterior, actual) -> aplicarFiltro.run());
+        txtBuscar.textProperty().addListener((obs,
+                                              anterior,
+                                              actual) -> aplicarFiltro.run());
+        cmbFiltroTipo.valueProperty().addListener((obs,
+                                                   anterior,
+                                                   actual) -> aplicarFiltro.run());
         tabla.setItems(filtrados);
     }
 
@@ -128,7 +140,7 @@ public class MainController {
             return;
         }
         try {
-            repo.registrarConsignadorSiNoExiste(disco.getConsignador());
+            repo.guardarConsignador(disco.getConsignador());
             boolean esNuevo = (enEdicion == null);
             if (esNuevo) {
                 repo.registrar(disco);
@@ -162,9 +174,7 @@ public class MainController {
         txtAnio.setText(String.valueOf(seleccionada.getAnioEdicion()));
         cmbCondicion.setValue(seleccionada.getCondicion());
         cmbEstado.setValue(seleccionada.getEstado());
-        txtRut.setText(seleccionada.getConsignador().getRut());
-        txtNombre.setText(seleccionada.getConsignador().getNombre());
-        txtTelefono.setText(seleccionada.getConsignador().getTelefono());
+        mostrarConsignador(seleccionada.getConsignador());
 
         if (seleccionada instanceof CdEstandar cdEstandar) {
             txtPistas.setText(String.valueOf(cdEstandar.getCantidadPistas()));
@@ -218,7 +228,10 @@ public class MainController {
         int anio = leerEntero(txtAnio, "El año de edición");
         String condicion = cmbCondicion.getValue();
         String estado = cmbEstado.getValue();
-        Consignador consignador = new Consignador(txtRut.getText(), txtNombre.getText(), txtTelefono.getText());
+        if (consignadorElegido == null) {
+            throw new IllegalArgumentException("Seleccione o registre el consignador del disco.");
+        }
+        Consignador consignador = consignadorElegido;
 
         if (tipo.equals(CdEstandar.TIPO)) {
             return new CdEstandar(codigo, titulo, artista, anio, condicion, estado, consignador,
@@ -285,9 +298,7 @@ public class MainController {
         chkLibreto.setSelected(false);
         txtCdsBox.clear();
         chkNumerado.setSelected(false);
-        txtRut.clear();
-        txtNombre.clear();
-        txtTelefono.clear();
+        mostrarConsignador(null);
         btnRegistrar.setText("Registrar");
         btnCancelar.setDisable(true);
         actualizarCamposPorTipo();
@@ -315,6 +326,56 @@ public class MainController {
 
     private String formatearCosto(double costo) {
         return String.format(LOCALE_CL, "$%,.0f", costo);
+    }
+
+    @FXML
+    private void onElegirConsignador() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/cl/duoc/reMusic/view/consignador-view.fxml"));
+            Parent raiz = loader.load();
+            ConsignadorController ctrl = loader.getController();
+            ctrl.setConsignador(consignadorElegido);
+
+            Stage ventana = new Stage();
+            ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.initOwner(tabla.getScene().getWindow());
+            ventana.setTitle("Consignador");
+            ventana.setResizable(false);
+            ventana.setScene(new Scene(raiz));
+            ventana.showAndWait();
+
+            Consignador resultado = ctrl.getResultado();
+            if (resultado != null) {
+                try {
+                    Consignador existente = repo.buscarConsignador(resultado.getRut());
+                    boolean datosDistintos = existente != null
+                            && (!existente.getNombre().equals(resultado.getNombre())
+                            || !existente.getTelefono().equals(resultado.getTelefono()));
+                    if (datosDistintos) {
+                        Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION,
+                                "El RUT " + resultado.getRut() + " ya está registrado a nombre de "
+                                        + existente.getNombre() + ". ¿Desea actualizar sus datos?");
+                        if (confirmar.showAndWait().filter(b -> b == ButtonType.OK).isEmpty()) {
+                            return;
+                        }
+                    }
+                } catch (PersistenciaException e) {
+                    mostrarError(e.getMessage());
+                    return;
+                }
+                mostrarConsignador(resultado);
+            }
+        } catch (IOException e) {
+            mostrarError("No se pudo abrir la ventana del consignador.");
+        }
+    }
+
+    private void mostrarConsignador(Consignador consignador) {
+        consignadorElegido = consignador;
+        lblConsignador.setText(consignador == null
+                ? "Sin consignador"
+                : consignador.getNombre() + " (" + consignador.getRut() + ")");
     }
 }
 

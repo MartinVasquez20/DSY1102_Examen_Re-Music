@@ -16,8 +16,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-    <AnchorPane prefHeight="561.0" prefWidth="910.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.reMusic.controller.MainController">
+<AnchorPane prefHeight="561.0" prefWidth="910.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.reMusic.controller.MainController">
    <children>
       <VBox layoutX="15.0" layoutY="12.0" prefHeight="529.0" prefWidth="883.0">
          <children>
@@ -142,7 +141,7 @@
                                  <ComboBox fx:id="cmbFiltroTipo" prefWidth="160.0" />
                              </children>
                          </HBox>
-                        <TableView fx:id="tabla" prefHeight="270.0" prefWidth="614.0">
+                        <TableView fx:id="tabla" prefHeight="398.0" prefWidth="614.0">
                            <columns>
                               <TableColumn fx:id="colCodigo" prefWidth="56.79998701810837" text="Codigo" />
                               <TableColumn fx:id="colTipo" prefWidth="66.39996337890625" text="Tipo" />
@@ -161,34 +160,17 @@
                            </children>
                         </HBox>
                          <Label fx:id="lblMensaje" prefHeight="20.0" prefWidth="614.0" />
-                        <VBox prefHeight="129.0" prefWidth="614.0">
-                           <children>
-                              <Label prefHeight="19.0" prefWidth="135.0" text="Datos Consignador">
-                                 <font>
-                                    <Font name="Arial Black" size="12.0" />
-                                 </font>
-                              </Label>
-                              <GridPane>
-                                <columnConstraints>
-                                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="302.20001220703125" minWidth="10.0" prefWidth="67.99999237060547" />
-                                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="546.4000076293945" minWidth="10.0" prefWidth="546.4000076293945" />
-                                </columnConstraints>
-                                <rowConstraints>
-                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                </rowConstraints>
-                                 <children>
-                                    <Label text="Rut" />
-                                    <Label text="Nombre" GridPane.rowIndex="1" />
-                                    <Label text="Telefono" GridPane.rowIndex="2" />
-                                     <TextField fx:id="txtRut" prefHeight="26.0" prefWidth="451.0" GridPane.columnIndex="1" />
-                                     <TextField fx:id="txtNombre" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                     <TextField fx:id="txtTelefono" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                                 </children>
-                              </GridPane>
-                           </children>
-                        </VBox>
+                         <VBox prefHeight="60.0" prefWidth="614.0" spacing="6">
+                             <children>
+                                 <Label style="-fx-font-weight: bold;" text="Datos Consignador" />
+                                 <HBox alignment="CENTER_LEFT" spacing="10">
+                                     <children>
+                                         <Label fx:id="lblConsignador" text="Sin consignador" />
+                                         <Button onAction="#onElegirConsignador" text="Elegir / registrar..." />
+                                     </children>
+                                 </HBox>
+                             </children>
+                         </VBox>
                      </children>
                   </VBox>
                </children>
