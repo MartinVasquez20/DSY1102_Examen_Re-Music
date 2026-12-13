@@ -6,17 +6,23 @@ import cl.duoc.reMusic.model.Consignador;
 import cl.duoc.reMusic.model.Disco;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import java.util.ListIterator;
 
 public class DiscoRepository {
 
     private final DiscoDAO dao;
-    private final ObservableList<Disco> discos = FXCollections.observableArrayList();
+    private final ObservableList<Disco> discos =
+            FXCollections.observableArrayList();
 
     public DiscoRepository(DiscoDAO dao) {
         if (dao == null) {
             throw new IllegalArgumentException("El repositorio necesita un DAO.");
         }
         this.dao = dao;
+    }
+
+    private boolean existeCodigo(String codigo) {
+        return discos.stream().anyMatch(d -> d.getCodigo().equals(codigo));
     }
 
     public ObservableList<Disco> getDiscos() {
@@ -42,12 +48,17 @@ public class DiscoRepository {
         if (disco == null) {
             throw new PersistenciaException("No se pudo editar: disco no informado.");
         }
-        int posicion = buscarPosicion(disco.getCodigo());
-        if (posicion < 0) {
+        if (!existeCodigo(disco.getCodigo())) {
             throw new PersistenciaException("No se encontró el disco " + disco.getCodigo() + ".");
         }
         dao.actualizar(disco);
-        discos.set(posicion, disco);
+        ListIterator<Disco> it = discos.listIterator();
+        while (it.hasNext()) {
+            if (it.next().getCodigo().equals(disco.getCodigo())) {
+                it.set(disco);
+                break;
+            }
+        }
     }
 
     public void eliminar(Disco disco) throws PersistenciaException {
@@ -57,43 +68,35 @@ public class DiscoRepository {
         dao.eliminar(disco.getCodigo());
         discos.removeIf(d -> d.getCodigo().equals(disco.getCodigo()));
     }
+    public Consignador buscarConsignador(String rut) throws PersistenciaException {
+        return dao.obtenerConsignadores().stream()
+                .filter(c -> c.getRut().equals(rut))
+                .findFirst()
+                .orElse(null);
+    }
 
-    public void registrarConsignadorSiNoExiste(Consignador consignador) throws PersistenciaException {
+    public void guardarConsignador(Consignador consignador) throws PersistenciaException {
         if (consignador == null) {
             throw new PersistenciaException("Consignador no informado.");
         }
-        for (Consignador existente : dao.obtenerConsignadores()) {
-            if (existente.getRut().equals(consignador.getRut())) {
-                return;
-            }
+        if (buscarConsignador(consignador.getRut()) != null) {
+            dao.actualizarConsignador(consignador);
+            discos.stream()
+                    .filter(d -> d.getConsignador().getRut().equals(consignador.getRut()))
+                    .forEach(d -> d.setConsignador(consignador));
+        } else {
+            dao.insertarConsignador(consignador);
         }
-        dao.insertarConsignador(consignador);
     }
 
-    public boolean existeCodigo(String codigo) {
-        return buscarPosicion(codigo) >= 0;
-    }
+
 
     public int cantidadDeDiscos(String rutConsignador) {
-        int cantidad = 0;
-        for (Disco d : discos) {
-            if (d.getConsignador().getRut().equals(rutConsignador)) {
-                cantidad++;
-            }
-        }
-        return cantidad;
+        return (int) discos.stream()
+                .filter(d -> d.getConsignador().getRut().equals(rutConsignador))
+                .count();
     }
 
-    public double calcularPrecioVenta(Disco disco) {
-        return disco.calcularPrecio(cantidadDeDiscos(disco.getConsignador().getRut()));
-    }
 
-    private int buscarPosicion(String codigo) {
-        for (int i = 0; i < discos.size(); i++) {
-            if (discos.get(i).getCodigo().equals(codigo)) {
-                return i;
-            }
-        }
-        return -1;
-    }
+
 }

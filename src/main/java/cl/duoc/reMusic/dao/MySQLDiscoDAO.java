@@ -44,6 +44,9 @@ public class MySQLDiscoDAO implements DiscoDAO {
 
     private static final String SQL_INSERTAR_CONSIGNADOR = "INSERT INTO consignador (rut,nombre,telefono) VALUES (?, ?, ?)";
 
+    private static final String SQL_ACTUALIZAR_CONSIGNADOR = "UPDATE consignador SET nombre = ?, telefono = ? WHERE rut = ?";
+
+
     @Override
     public List<Disco> obtenerTodos() throws PersistenciaException {
         List<Disco> discos = new ArrayList<>();
@@ -118,20 +121,27 @@ public class MySQLDiscoDAO implements DiscoDAO {
         }catch (SQLException e){
             throw new PersistenciaException("No se pudo registrar al consignador en la base de datos", e);
         }
+    }
 
+    @Override
+    public void actualizarConsignador(Consignador consignador) throws PersistenciaException {
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(SQL_ACTUALIZAR_CONSIGNADOR)) {
+            ps.setString(1, consignador.getNombre());
+            ps.setString(2, consignador.getTelefono());
+            ps.setString(3, consignador.getRut());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo actualizar al consignador en la base de datos", e);
+        }
     }
 
     @Override
     public void insertar(Disco disco) throws PersistenciaException {
         try (Connection conexion = ConexionBD.getConnection();
-             PreparedStatement ps = conexion.prepareStatement(SQL_INSERTAR)){
-
-            asignarParametros(ps,disco);
-
+             PreparedStatement ps = conexion.prepareStatement(SQL_INSERTAR)){asignarParametros(ps,disco);
             if (ps.executeUpdate() !=1){
-                throw new PersistenciaException("No se pudo registrar al disco");
-            }
-
+                throw new PersistenciaException("No se pudo registrar al disco");}
         }catch (SQLException e){
             throw new PersistenciaException("No se pudo registrar al disco en la base de datos", e);
         }
